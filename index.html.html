@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Informasi & Pendaftaran Tasmi' Al-Qur'an Juz 30 - KKG PAI SD Kabupaten Kuningan</title>
+
+    <!-- Meta SEO & Rich OpenGraph Preview (Untuk Tampilan Link di WhatsApp, Blogger & Medsos) -->
+    <meta name="description" content="Sistem Informasi & Formulir Pendaftaran Tasmi' Al-Qur'an Juz 30 Tingkat SD se-Kabupaten Kuningan Tahun 2027 - KKG PAI SD Kabupaten Kuningan">
+    <meta property="og:title" content="Tasmi' Al-Qur'an Juz 30 Tahun 2027 - KKG PAI Kuningan">
+    <meta property="og:description" content="Pendaftaran & Informasi Resmi Tasmi' Al-Qur'an Juz 30 Tingkat SD se-Kabupaten Kuningan.">
+    <meta property="og:image" content="https://i.ibb.co/6yF1z2k/logo-tasmi.png">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="https://i.ibb.co/6yF1z2k/logo-tasmi.png">
+
+    <!-- Google Fonts & SheetJS for Instant Excel Export -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            /* Tema Elegan Modern (Human-Crafted Look & Feel) */
+            --topbar-bg: #374151;
+            --brand-primary: #0284c7;
+            --brand-success: #10b981;
+            --brand-warning: #f59e0b;
+            --brand-danger: #ef4444;
+            --brand-purple: #6366f1;
+
+            --bg-page: #f1f5f9;
+            --bg-surface: #ffffff;
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --border-card: #cbd5e1;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07);
+            --shadow-md: 0 4px 12px -1px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Loading Overlay Saat Mengambil Data API */
+        #apiLoader {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9000;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #apiLoader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-logo {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            margin-bottom: 14px;
+        }
+
+        .loader-spinner {
+            width: 34px;
+            height: 34px;
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid var(--brand-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Top Navbar Ramping & Slim */
+        .top-navbar {
+            background-color: var(--topbar-bg);
+            color: #ffffff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            min-height: 56px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .navbar-logo-img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            flex-shrink: 0;
+            border-radius: 6px;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin: 0;
+            color: #ffffff;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin: 2px 0 0 0;
+            line-height: 1.2;
+        }
+
+        /* Nav Tabs */
+        .nav-tabs-wrapper {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 20px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .nav-tab-btn {
+            background: none;
+            border: none;
+            padding: 14px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-tab-btn:hover {
+            color: var(--brand-primary);
+        }
+
+        .nav-tab-btn.active {
+            color: var(--brand-primary);
+            border-bottom-color: var(--brand-primary);
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* Config Warning */
+        .config-warning {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Banner Pengumuman & Jadwal */
+        .alert-banner {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .banner-content {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .banner-icon {
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .banner-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 0 0 3px 0;
+        }
+
+        .banner-desc {
+            font-size: 0.85rem;
+            margin: 0;
+            opacity: 0.95;
+        }
+
+        /* Countdown Widget 2-Fase */
+        .countdown-container {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px 16px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .countdown-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            color: #e0f2fe;
+        }
+
+        .countdown-boxes {
+            display: flex;
+            gap: 6px;
+        }
+
+        .cd-box {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 6px;
+            padding: 4px 8px;
+            min-width: 42px;
+            text-align: center;
+        }
+
+        .cd-num {
+            font-size: 1.15rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .cd-unit {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Stat Cards Dashboard */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card-box {
+            border-radius: var(--radius-md);
+            color: #ffffff;
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 115px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card-box:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-teal { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
+        .card-purple { background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); }
+        .card-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .card-emerald { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+        .card-red { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .card-number {
+            font-size: 2.1rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin: 6px 0 0 0;
+        }
+
+        .card-icon {
+            font-size: 2.4rem;
+            opacity: 0.35;
+        }
+
+        .card-footer-info {
+            font-size: 0.78rem;
+            opacity: 0.9;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Surface Panel Card */
+        .panel-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-light);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons Modern */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .btn-primary { background-color: var(--brand-primary); color: #ffffff; }
+        .btn-primary:hover { background-color: #0369a1; }
+
+        .btn-success { background-color: var(--brand-success); color: #ffffff; }
+        .btn-success:hover { background-color: #047857; }
+
+        .btn-outline { background-color: #ffffff; border-color: var(--border-card); color: var(--text-body); }
+        .btn-outline:hover { background-color: #f8fafc; border-color: var(--text-muted); }
+
+        .btn-danger { background-color: var(--brand-danger); color: #ffffff; }
+        .btn-danger:hover { background-color: #b91c1c; }
+
+        .btn-excel { background-color: #107c41; color: #ffffff; }
+        .btn-excel:hover { background-color: #0c5e31; }
+
+        .btn-pdf { background-color: #dc2626; color: #ffffff; }
+        .btn-pdf:hover { background-color: #991b1b; }
+
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
+
+        /* Forms Styling */
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            color: var(--text-heading);
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            background: #ffffff;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-heading);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tr:hover td { background-color: #f1f5f9; }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-lunas { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .badge-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        /* Tab Display Sections */
+        .tab-content-section { display: none; animation: fadeIn 0.25s ease; }
+        .tab-content-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast & Modal */
+        #toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ffffff;
+            color: var(--text-heading);
+            border-left: 5px solid var(--brand-primary);
+            padding: 14px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transform: translateX(130%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 9999;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        #toast.show { transform: translateX(0); }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 92%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-light);
+            text-align: center;
+            padding: 18px 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        /* Responsive Layout Khusus Layar Smartphone */
+        @media (max-width: 640px) {
+            .top-navbar { padding: 8px 14px; min-height: 52px; }
+            .navbar-logo-img { width: 36px; height: 36px; }
+            .brand-title { font-size: 1.05rem; }
+            .brand-subtitle { font-size: 0.7rem; }
+            .nav-tabs-wrapper { padding: 0 10px; }
+            .nav-tab-btn { padding: 12px 14px; font-size: 0.84rem; }
+            .container { padding: 12px; }
+            .alert-banner { padding: 12px 14px; flex-direction: column; align-items: stretch; }
+            .countdown-container { width: 100%; margin-top: 5px; }
+            .countdown-boxes { justify-content: center; }
+            .stat-grid { grid-template-columns: 1fr; gap: 12px; }
+            .panel-card { padding: 16px; }
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: 'Times New Roman', Times, serif !important;
+            }
+
+            .print-hide, .top-navbar, .nav-tabs-wrapper, footer, #toast, .modal-overlay, #apiLoader {
+                display: none !important;
+            }
+
+            #printArea {
+                display: block !important;
+                width: 100% !important;
+                padding: 10px 25px !important;
+            }
+
+            .kop-container {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 6px;
+                border-bottom: 3px solid #000000;
+                margin-bottom: 2px;
+            }
+
+            .kop-double-line { border-bottom: 1px solid #000000; margin-bottom: 18px; }
+            .kop-logo-img { width: 78px; height: 78px; object-fit: contain; }
+            .kop-text-box { flex: 1; text-align: center; padding: 0 15px; line-height: 1.25; }
+            .kop-text-box h3 { margin: 0; font-size: 13pt; font-weight: bold; }
+            .kop-text-box h2 { margin: 2px 0; font-size: 14pt; font-weight: bold; }
+            .kop-text-box p { margin: 0; font-size: 9.5pt; font-style: italic; }
+
+            .doc-print-title {
+                text-align: center;
+                font-size: 13pt;
+                font-weight: bold;
+                text-decoration: underline;
+                margin: 12px 0 4px 0;
+                text-transform: uppercase;
+            }
+
+            .doc-print-sub {
+                text-align: center;
+                font-size: 10.5pt;
+                font-weight: bold;
+                margin-bottom: 14px;
+            }
+
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+                font-size: 10pt;
+            }
+
+            .print-table th, .print-table td {
+                border: 1px solid #000000 !important;
+                padding: 5px 6px;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+
+            .print-table th {
+                text-align: center;
+                font-weight: bold;
+                background: #f0f0f0 !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .sig-row-cell { height: 32px; vertical-align: middle; }
+            .sig-num-left { text-align: left; padding-left: 6px; font-weight: bold; }
+            .sig-num-right { text-align: right; padding-right: 25px; font-weight: bold; }
+
+            .ttd-wrapper { margin-top: 30px; page-break-inside: avoid; }
+            .ttd-header-text { text-align: center; font-size: 10.5pt; font-weight: bold; margin-bottom: 20px; line-height: 1.3; }
+            .ttd-row-dual { display: flex; justify-content: space-between; margin-bottom: 40px; }
+            .ttd-officer-box { width: 40%; text-align: center; font-size: 10pt; }
+            .ttd-officer-name { margin-top: 65px; font-weight: bold; text-decoration: underline; font-size: 10.5pt; }
+            .ttd-mengetahui-box { width: 50%; margin: 0 auto; text-align: center; font-size: 10pt; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="apiLoader" class="print-hide">
+        <img class="loader-logo" src="https://i.ibb.co/6yF1z2k/logo-tasmi.png" alt="Logo Tasmi'"
+            onerror="this.style.display='none'">
+        <div class="loader-spinner"></div>
+        <div style="font-weight:700; color:var(--text-heading); font-size:0.95rem;">Menghubungkan ke Database...</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">Tasmi' Al-Qur'an Juz 30 Tahun 2027</div>
+    </div>
+
+    <!-- ==========================================================================
+         AREA CETAK FISIK / PDF RESMI
+         ========================================================================== -->
+    <div id="printArea" style="display: none;">
+        <div class="kop-container">
+            <img id="printLogoKiri" class="kop-logo-img" src="https://i.ibb.co/3sX8M8h/logo-kkg-pai.png"
+                alt="Logo KKG PAI"
+                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\' viewBox=\'0 0 100 100\'><circle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%2315803d\' stroke=\'%23ca8a04\' stroke-width=\'4\'/><text x=\'50\' y=\'55\' fill=\'white\' font-size=\'14\' font-weight=\'bold\' text-anchor=\'middle\'>KKG PAI</text></svg>'">
+
+            <div class="kop-text-box" id="printKopText">
+                <h3>PANITIA</h3>
+                <h2>TASMI' AL-QUR'AN JUZ 30 ANGKATAN KE-I</h2>
+                <h3>TINGKAT SD SE-KABUPATEN KUNINGAN</h3>
+                <h2>TAHUN 2027</h2>
+                <h3>KKG PAI SD KABUPATEN KUNINGAN</h3>
+                <p>Sekretariat: Jl. R.E. Martadinata Kec. Kuningan Kab. Kuningan</p>
+            </div>
+
+            <img id="printLogoKanan" class="kop-logo-img" src="https://i.ibb.co/6yF1z2k/logo-tasmi.png" alt="Logo Tasmi"
+                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\' viewBox=\'0 0 100 100\'><circle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%230284c7\' stroke=\'%230369a1\' stroke-width=\'4\'/><text x=\'50\' y=\'55\' fill=\'white\' font-size=\'12\' font-weight=\'bold\' text-anchor=\'middle\'>TASMI JUZ 30</text></svg>'">
+        </div>
+        <div class="kop-double-line"></div>
+
+        <div class="doc-print-title" id="printDocTitle">DAFTAR HADIR PESERTA PELAKSANAAN TASMI' AL-QUR'AN JUZ 30</div>
+        <div class="doc-print-sub" id="printDocSubtitle">HARI / TANGGAL: <span id="printTanggalTxt">Minggu, 28 Januari 2027</span></div>
+
+        <table class="print-table" id="printTable">
+            <thead id="printThead"></thead>
+            <tbody id="printTbody"></tbody>
+        </table>
+
+        <div class="ttd-wrapper">
+            <div class="ttd-header-text">
+                Panitia Tasmi' Al-Qur’an Juz 30 Angkatan ke-I<br>
+                Tingkat SD se - Kabupaten Kuningan<br>
+                Tahun 2027
+            </div>
+
+            <div class="ttd-row-dual">
+                <div class="ttd-officer-box">
+                    <div>Ketua,</div>
+                    <div class="ttd-officer-name" id="printNamaKetua">DEDEH ZUBAEDAH, S.Pd.</div>
+                    <div>NIP. <span id="printNipKetua">19790803 200801 2 009</span></div>
+                </div>
+                <div class="ttd-officer-box">
+                    <div>Sekretaris,</div>
+                    <div class="ttd-officer-name" id="printNamaSekretaris">FAISAL AKBAR, S.Pd.</div>
+                    <div>NIP. <span id="printNipSekretaris">19971126 202321 1 002</span></div>
+                </div>
+            </div>
+
+            <div class="ttd-mengetahui-box">
+                <div>Mengetahui,</div>
+                <div>Ketua KKG PAI SD Kabupaten Kuningan</div>
+                <div class="ttd-officer-name" id="printNamaKKG">NURDIN MUBAROQ, S.Pd.I</div>
+                <div>NIP. <span id="printNipKKG">19860125 201009 1 001</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         TOP NAVBAR APLIKASI
+         ========================================================================== -->
+    <header class="top-navbar print-hide">
+        <div class="navbar-brand" onclick="switchMainTab('dashboard')">
+            <img id="navLogoTasmi" class="navbar-logo-img" src="https://i.ibb.co/6yF1z2k/logo-tasmi.png"
+                alt="Logo Tasmi"
+                onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 100 100\'><circle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%230284c7\'/><text x=\'50\' y=\'55\' fill=\'white\' font-size=\'14\' font-weight=\'bold\' text-anchor=\'middle\'>TASMI</text></svg>'">
+            <div>
+                <h1 class="brand-title">Tasmi' Al-Qur'an 2027</h1>
+                <p class="brand-subtitle">KKG PAI SD Kabupaten Kuningan</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nav Tabs Navigation -->
+    <nav class="nav-tabs-wrapper print-hide">
+        <button class="nav-tab-btn active" id="tabBtn-dashboard" onclick="switchMainTab('dashboard')">
+            <span>📊</span> Dashboard
+        </button>
+        <button class="nav-tab-btn" id="tabBtn-pendaftaran" onclick="switchMainTab('pendaftaran')">
+            <span>📝</span> Formulir Pendaftaran
+        </button>
+        <button class="nav-tab-btn" id="tabBtn-peserta" onclick="switchMainTab('peserta')">
+            <span>👥</span> Daftar Peserta (Publik)
+        </button>
+        <button class="nav-tab-btn" id="tabBtn-admin" onclick="switchMainTab('admin')">
+            <span>⚙️</span> Panel Administrator
+        </button>
+    </nav>
+
+    <!-- ==========================================================================
+         CONTAINER UTAMA
+         ========================================================================== -->
+    <div class="container print-hide">
+
+        <div id="configWarning" class="config-warning">
+            <strong>⚠️ URL API Apps Script Belum Diisi:</strong> Silakan buka file ini dan isi konstanta
+            <code>APPSCRIPT_API_URL</code> dengan URL Web App Google Apps Script Anda (<code>https://script.google.com/macros/s/.../exec</code>).
+        </div>
+
+        <!-- Banner Jadwal & Countdown 2-Fase -->
+        <div class="alert-banner">
+            <div class="banner-content">
+                <div class="banner-icon">📅</div>
+                <div>
+                    <div class="banner-title" id="bannerJadwalTitle">Pelaksanaan: Minggu, 28 Januari 2027</div>
+                    <p class="banner-desc" id="bannerJadwalDesc">Tempat: Universitas Kuningan | Batas Akhir Pendaftaran:
+                        <span id="txtBatasPendaftaran">20 Januari 2027</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="countdown-container">
+                <div class="countdown-label" id="countdownLabel">SISA WAKTU PENDAFTARAN</div>
+                <div class="countdown-boxes">
+                    <div class="cd-box">
+                        <div class="cd-num" id="cdDays">00</div>
+                        <div class="cd-unit">Hari</div>
+                    </div>
+                    <div class="cd-box">
+                        <div class="cd-num" id="cdHours">00</div>
+                        <div class="cd-unit">Jam</div>
+                    </div>
+                    <div class="cd-box">
+                        <div class="cd-num" id="cdMinutes">00</div>
+                        <div class="cd-unit">Mnt</div>
+                    </div>
+                    <div class="cd-box">
+                        <div class="cd-num" id="cdSeconds">00</div>
+                        <div class="cd-unit">Dtk</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 1: DASHBOARD PUBLIK ================= -->
+        <div id="tab-dashboard" class="tab-content-section active">
+
+            <div class="stat-grid">
+                <div class="card-box card-teal">
+                    <div class="card-header-flex">
+                        <div>
+                            <div class="card-title">TOTAL PENDAFTAR</div>
+                            <div class="card-number" id="dashTotalPeserta">0</div>
+                        </div>
+                        <div class="card-icon">👥</div>
+                    </div>
+                    <div class="card-footer-info"><span>●</span> Siswa SD terdaftar se-Kabupaten</div>
+                </div>
+
+                <div class="card-box card-purple">
+                    <div class="card-header-flex">
+                        <div>
+                            <div class="card-title">JUMLAH KECAMATAN</div>
+                            <div class="card-number" id="dashTotalKecamatan">0</div>
+                        </div>
+                        <div class="card-icon">🗺️</div>
+                    </div>
+                    <div class="card-footer-info"><span>●</span> Dari total 32 Kecamatan di Kuningan</div>
+                </div>
+
+                <div class="card-box card-amber">
+                    <div class="card-header-flex">
+                        <div>
+                            <div class="card-title">JUMLAH SEKOLAH</div>
+                            <div class="card-number" id="dashTotalSekolah">0</div>
+                        </div>
+                        <div class="card-icon">🏫</div>
+                    </div>
+                    <div class="card-footer-info"><span>●</span> Satuan Pendidikan yang berpartisipasi</div>
+                </div>
+
+                <div class="card-box card-emerald">
+                    <div class="card-header-flex">
+                        <div>
+                            <div class="card-title">STATUS PENDAFTARAN</div>
+                            <div class="card-number" style="font-size: 1.55rem; padding-top: 6px;"
+                                id="dashStatusSistemTxt">DIBUKA</div>
+                        </div>
+                        <div class="card-icon">✨</div>
+                    </div>
+                    <div class="card-footer-info"><span>●</span> Terbuka untuk seluruh GPAI & Siswa SD</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">📊 Persebaran Kelas Peserta (SD)</h3>
+                    </div>
+                    <div id="chartDistribusiKelas" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+
+                <div class="panel-card" style="margin-bottom:0;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">📍 Kecamatan Teraktif</h3>
+                    </div>
+                    <div id="chartKecamatanList"
+                        style="display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 2: FORMULIR PENDAFTARAN ================= -->
+        <div id="tab-pendaftaran" class="tab-content-section">
+
+            <div id="closedRegistrationAlert" style="display:none;" class="panel-card">
+                <div style="text-align: center; padding: 30px 15px;">
+                    <div style="font-size: 3.5rem; margin-bottom: 10px;">🔒</div>
+                    <h2 style="color: #b91c1c; margin: 0 0 10px 0;">Pendaftaran Resmi Ditutup</h2>
+                    <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 20px auto;">
+                        Mohon maaf, pengisian formulir pendaftaran Tasmi' Al-Qur'an Juz 30 Tingkat SD se-Kabupaten
+                        Kuningan saat ini telah ditutup oleh panitia atau kuota telah terpenuhi.
+                    </p>
+                    <button class="btn btn-primary" onclick="switchMainTab('peserta')">Lihat Daftar Peserta
+                        Terdaftar</button>
+                </div>
+            </div>
+
+            <div id="formRegistrationWrapper" class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">📝 Formulir Pendaftaran Peserta Baru</h3>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Harap isi data dengan lengkap dan
+                        benar</span>
+                </div>
+
+                <form id="formDaftar" onsubmit="handleFormSubmit(event)">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                        <div class="form-group">
+                            <label>Nama Lengkap Siswa *</label>
+                            <input type="text" id="regNama" required placeholder="Contoh: KENZIE SAKHI ZAIDAN">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tempat, Tanggal Lahir *</label>
+                            <input type="text" id="regTtl" required placeholder="Contoh: Kuningan, 12 Mei 2015">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Kelas *</label>
+                            <select id="regKelas" required>
+                                <option value="">Pilih Kelas</option>
+                                <option value="I">I (Satu)</option>
+                                <option value="II">II (Dua)</option>
+                                <option value="III">III (Tiga)</option>
+                                <option value="IV">IV (Empat)</option>
+                                <option value="V">V (Lima)</option>
+                                <option value="VI">VI (Enam)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Asal Sekolah (SD) *</label>
+                            <input type="text" id="regSekolah" required placeholder="Contoh: SDN 1 WINDUJANTEN">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Kecamatan *</label>
+                            <select id="regKecamatan" required>
+                                <option value="">Pilih Kecamatan</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nama Guru Pembimbing (GPAI) *</label>
+                            <input type="text" id="regPembimbing" required placeholder="Nama lengkap dengan gelar">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nomor WhatsApp GPAI *</label>
+                            <input type="number" id="regWa" required placeholder="08xxxxxxxxxx">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Status Gabung WhatsApp Group Pembimbing *</label>
+                            <select id="regStatusGrup" required>
+                                <option value="Belum">Belum Gabung</option>
+                                <option value="Sudah">Sudah Gabung</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div
+                        style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 10px; padding: 18px; margin: 18px 0;">
+                        <h4 style="margin: 0 0 12px 0; font-size: 0.95rem; color: var(--text-heading);">📖 Data Rentang
+                            Hafalan Juz 30</h4>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Surat Mulai (Awal)</label>
+                                <select id="regSuratMulai" onchange="calculateSurahRange()"></select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Surat Sampai (Akhir)</label>
+                                <select id="regSuratSampai" onchange="calculateSurahRange()"></select>
+                            </div>
+                            <div class="form-group"
+                                style="margin-bottom:0; display:flex; flex-direction:column; justify-content:center;">
+                                <label>Total Surat Dihafalkan</label>
+                                <div style="background: #ffffff; border: 1px solid var(--border-card); padding: 8px 14px; border-radius: 8px; font-weight: 800; color: var(--brand-primary); font-size: 1.1rem;"
+                                    id="lblTotalSurat">
+                                    37 Surat
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <span style="font-size: 0.88rem; color: #065f46;">📌 Guru Pembimbing diwajibkan bergabung ke
+                            Grup WhatsApp resmi panitia:</span>
+                        <a id="btnGrupWaPublik" href="#" target="_blank" class="btn btn-success btn-sm">💬 Gabung Grup
+                            WhatsApp</a>
+                    </div>
+
+                    <button type="submit" id="btnSubmitDaftar" class="btn btn-primary"
+                        style="width: 100%; padding: 14px; font-size: 1.05rem;">
+                        🚀 Kirim Formulir Pendaftaran Sekarang
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- ================= TAB 3: DAFTAR PESERTA PUBLIK ================= -->
+        <div id="tab-peserta" class="tab-content-section">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h3 class="panel-title">👥 Daftar Peserta Terdaftar</h3>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0 0;"
+                            id="txtInfoEditPublik">
+                            Daftar resmi peserta Tasmi' Al-Qur'an Juz 30 se-Kabupaten Kuningan
+                        </p>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="text" id="searchPublik" placeholder="🔍 Cari nama peserta atau sekolah..."
+                            style="max-width: 280px;" onkeyup="renderTablePublik()">
+                        <select id="filterKecPublik" style="max-width: 200px;" onchange="renderTablePublik()">
+                            <option value="ALL">Semua Kecamatan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="tablePublik">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px; text-align: center;">No</th>
+                                <th>Nama Lengkap Siswa</th>
+                                <th style="width: 80px; text-align: center;">Kelas</th>
+                                <th>Asal Sekolah</th>
+                                <th>Kecamatan</th>
+                                <th>Rentang Hafalan</th>
+                                <th id="thAksiPublik" style="text-align: center; display: none;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPublik"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: PANEL ADMINISTRATOR ================= -->
+        <div id="tab-admin" class="tab-content-section">
+
+            <div id="adminAuthWrapper" class="panel-card"
+                style="max-width: 420px; margin: 40px auto; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 10px;">🔐</div>
+                <h3 style="margin: 0 0 8px 0; color: var(--text-heading);">Autentikasi Administrator</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0 0 20px 0;">Masukkan 6 digit PIN untuk
+                    mengelola data, keuangan & cetak berkas</p>
+
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <input type="password" id="inputAdminPin" placeholder="● ● ● ● ● ●"
+                            style="text-align: center; font-size: 1.4rem; letter-spacing: 6px;" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk Panel Admin</button>
+                </form>
+            </div>
+
+            <div id="adminPanelArea" style="display: none;">
+
+                <div
+                    style="background: #ffffff; padding: 12px 18px; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-outline btn-sm active" id="btnSubAdminData"
+                            onclick="switchAdminSubTab('data')">📋 Kelola Data & Keuangan</button>
+                        <button class="btn btn-outline btn-sm" id="btnSubAdminSettings"
+                            onclick="switchAdminSubTab('settings')">⚙️ Pengaturan & Izin Edit</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 0.85rem; font-weight: 600;">Sakelar Pendaftaran:</span>
+                        <button id="btnToggleRegistrasi" class="btn btn-sm btn-danger"
+                            onclick="toggleRegistrationState()">
+                            🔒 Tutup Pendaftaran
+                        </button>
+                        <button class="btn btn-sm btn-outline" style="color: var(--brand-danger);"
+                            onclick="logoutAdmin()">Keluar</button>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 1 -->
+                <div id="adminSub-data">
+
+                    <div class="panel-card"
+                        style="padding: 18px; background: #fafafa; border-color: #cbd5e1; margin-bottom: 20px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                            <h4
+                                style="margin: 0; font-size: 1rem; color: var(--text-heading); display:flex; align-items:center; gap:6px;">
+                                💳 Rekapitulasi Pembayaran & Kas Masuk (Internal Panitia)
+                            </h4>
+                            <span class="badge badge-lunas" id="lblBiayaAdmin">Biaya: Rp 100.000 / Siswa</span>
+                        </div>
+
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                            <div
+                                style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid var(--brand-success); padding:12px; border-radius:8px;">
+                                <div
+                                    style="font-size:0.75rem; font-weight:700; color:#15803d; text-transform:uppercase;">
+                                    Sudah Bayar / Lunas</div>
+                                <div style="font-size:1.6rem; font-weight:800; color:#15803d;" id="adminStatLunas">0
+                                </div>
+                                <div style="font-size:0.8rem; color:#64748b;" id="adminKasMasuk">Kas: Rp 0</div>
+                            </div>
+                            <div
+                                style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid var(--brand-danger); padding:12px; border-radius:8px;">
+                                <div
+                                    style="font-size:0.75rem; font-weight:700; color:#b91c1c; text-transform:uppercase;">
+                                    Belum Bayar</div>
+                                <div style="font-size:1.6rem; font-weight:800; color:#b91c1c;" id="adminStatBelum">0
+                                </div>
+                                <div style="font-size:0.8rem; color:#64748b;" id="adminKasSisa">Potensi: Rp 0</div>
+                            </div>
+                            <div
+                                style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid var(--brand-primary); padding:12px; border-radius:8px;">
+                                <div
+                                    style="font-size:0.75rem; font-weight:700; color:#0369a1; text-transform:uppercase;">
+                                    Estimasi Total Anggaran</div>
+                                <div style="font-size:1.6rem; font-weight:800; color:#0369a1;" id="adminStatTotal">0
+                                </div>
+                                <div style="font-size:0.8rem; color:#64748b;" id="adminKasTotal">Total: Rp 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h3 class="panel-title">📄 Dokumen Cetak & Ekspor Data</h3>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 0 0;">Cetak PDF
+                                    resmi ber-Kop ganda atau unduh file Excel (.xlsx) instan</p>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button class="btn btn-pdf btn-sm" onclick="triggerPrintDoc('hadir')">
+                                    🖨️ Cetak PDF Daftar Hadir
+                                </button>
+                                <button class="btn btn-excel btn-sm" onclick="exportExcelDoc('hadir')">
+                                    📥 Download Excel Daftar Hadir
+                                </button>
+                                <button class="btn btn-pdf btn-sm" onclick="triggerPrintDoc('bayar')">
+                                    🖨️ Cetak PDF Status Bayar
+                                </button>
+                                <button class="btn btn-excel btn-sm" onclick="exportExcelDoc('bayar')">
+                                    📥 Download Excel Status Bayar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <input type="text" id="searchAdmin" placeholder="Cari nama siswa atau ID..."
+                                style="max-width: 250px;" onkeyup="renderTableAdmin()">
+                            <select id="filterKecAdmin" style="max-width: 200px;" onchange="renderTableAdmin()">
+                                <option value="ALL">Semua Kecamatan</option>
+                            </select>
+                            <select id="filterStatusAdmin" style="max-width: 180px;" onchange="renderTableAdmin()">
+                                <option value="ALL">Semua Status Bayar</option>
+                                <option value="Lunas">Sudah Bayar / Lunas</option>
+                                <option value="Belum Bayar">Belum Bayar</option>
+                            </select>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table id="tableAdmin">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px; text-align: center;">No</th>
+                                        <th>ID & Nama Peserta</th>
+                                        <th>Asal Sekolah</th>
+                                        <th>Kecamatan</th>
+                                        <th>Status Bayar</th>
+                                        <th style="text-align: center;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyAdmin"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 2 -->
+                <div id="adminSub-settings" style="display: none;">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h3 class="panel-title">⚙️ Konfigurasi Sistem, Izin Edit Publik & Titi Mangsa</h3>
+                        </div>
+
+                        <form onsubmit="handleSaveSettings(event)">
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+
+                                <div>
+                                    <h4 style="margin: 0 0 14px 0; color: var(--brand-primary);">⏰ Jadwal & Izin Publik
+                                    </h4>
+
+                                    <div class="form-group"
+                                        style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:8px;">
+                                        <label style="color:#0f172a; font-weight:700;">🔓 Izinkan Publik Edit Data (Nama
+                                            & Sekolah)</label>
+                                        <select id="setAllowEdit" style="font-weight:600;">
+                                            <option value="false">Tidak (Terkunci - Default)</option>
+                                            <option value="true">Ya (Peserta Bisa Koreksi Nama & Asal Sekolah)</option>
+                                        </select>
+                                        <small
+                                            style="color: var(--text-muted); font-size: 0.78rem; display:block; margin-top:4px;">
+                                            Jika diaktifkan, tombol edit akan muncul di tabel Daftar Peserta (Publik)
+                                            agar guru/peserta dapat mengoreksi nama atau sekolah yang typo.
+                                        </small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Batas Akhir Waktu Pendaftaran (Tanggal & Jam)</label>
+                                        <input type="datetime-local" id="setBatasWaktu" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Tanggal Pelaksanaan Kegiatan (Teks Resmi)</label>
+                                        <input type="text" id="setTglPelaksanaan"
+                                            placeholder="Contoh: Minggu, 28 Januari 2027" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Tanggal Pelaksanaan ISO (Untuk Countdown)</label>
+                                        <input type="datetime-local" id="setTglPelaksanaanISO" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Biaya Pendaftaran per Siswa (Rp)</label>
+                                        <input type="number" id="setBiaya" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Link WhatsApp Group Guru Pembimbing</label>
+                                        <input type="url" id="setWaGroup" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>PIN Akses Administrator Baru</label>
+                                        <input type="text" id="setPin" required>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 style="margin: 0 0 14px 0; color: var(--brand-primary);">📜 Kop Surat & Titi
+                                        Mangsa Dokumen</h4>
+
+                                    <div class="form-group">
+                                        <label>URL Logo Kiri (Logo KKG PAI)</label>
+                                        <input type="text" id="setLogoKiri">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>URL Logo Kanan (Logo Tasmi' Juz 30)</label>
+                                        <input type="text" id="setLogoKanan">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Teks Kop Surat (Gunakan tag &lt;br&gt; untuk ganti baris)</label>
+                                        <textarea id="setKop" rows="3"></textarea>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Nama Ketua Panitia</label>
+                                            <input type="text" id="setNamaKetua">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>NIP Ketua Panitia</label>
+                                            <input type="text" id="setNipKetua">
+                                        </div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Nama Sekretaris</label>
+                                            <input type="text" id="setNamaSek">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>NIP Sekretaris</label>
+                                            <input type="text" id="setNipSek">
+                                        </div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Nama Ketua KKG PAI</label>
+                                            <input type="text" id="setNamaKkg">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>NIP Ketua KKG PAI</label>
+                                            <input type="text" id="setNipKkg">
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="margin-top: 15px; padding: 12px 24px;">
+                                💾 Simpan Semua Konfigurasi
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer class="print-hide">
+        Crafted by <a href="https://wa.me/6289514437512" target="_blank"
+            style="color: var(--brand-primary); text-decoration: none; font-weight: 700;">UbayLabs</a>
+    </footer>
+
+    <!-- Modal Edit Khusus Publik -->
+    <div class="modal-overlay" id="modalEditPublik">
+        <div class="modal-box">
+            <h3 style="margin: 0 0 12px 0; color: var(--text-heading);">✏️ Koreksi Data Peserta</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 16px 0;">Silakan perbaiki kesalahan
+                penulisan nama atau nama sekolah Anda.</p>
+            <form onsubmit="handleSaveEditPublik(event)">
+                <input type="hidden" id="pubEditId">
+                <div class="form-group"><label>Nama Lengkap Siswa</label><input type="text" id="pubEditNama" required>
+                </div>
+                <div class="form-group"><label>Asal Sekolah</label><input type="text" id="pubEditSekolah" required>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;" id="btnSimpanPublik">Simpan
+                        Perubahan</button>
+                    <button type="button" class="btn btn-outline" style="flex: 1;"
+                        onclick="closeModal('modalEditPublik')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Lengkap (Admin) -->
+    <div class="modal-overlay" id="modalEditPeserta">
+        <div class="modal-box">
+            <h3 style="margin: 0 0 16px 0; color: var(--text-heading);">✏️ Edit Lengkap Peserta (Admin)</h3>
+            <form onsubmit="handleSaveEditAdmin(event)">
+                <input type="hidden" id="editId">
+                <div class="form-group"><label>Nama Siswa</label><input type="text" id="editNama" required></div>
+                <div class="form-group"><label>Asal Sekolah</label><input type="text" id="editSekolah" required></div>
+                <div class="form-group"><label>No WA Guru Pembimbing</label><input type="text" id="editWa" required>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Simpan</button>
+                    <button type="button" class="btn btn-outline" style="flex: 1;"
+                        onclick="closeModal('modalEditPeserta')">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Pemberitahuan Sistem</div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT LOGIC & JSON API BRIDGE (GITHUB PAGES + BLOGGER COMPATIBLE)
+         ========================================================================== -->
+    <script>
+        // =========================================================================
+        // KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT ANDA
+        // =========================================================================
+        // Ganti teks di bawah dengan URL Web App (/exec) dari Google Apps Script Anda
+        // Contoh: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec"
+        const APPSCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbyIZ7M95cAOZFlnqvNhFku8TGR71IkfjOXNRVSZpy8Kz1U8mRxymu_D-Z2dIFNyNWw/exec";
+
+        var state = {
+            peserta: [],
+            settings: {},
+            isAdminAuthed: false,
+            isRegistrationOpen: true,
+            countdownInterval: null
+        };
+
+        var KECAMATAN_LIST = [
+            "Ciawigebang", "Cibeureum", "Cibingbin", "Cidahu", "Cigandamekar", "Cigugur", "Cilebak",
+            "Cilimus", "Cimahi", "Ciniru", "Cipicung", "Ciwaru", "Darma", "Garawangi", "Hantara",
+            "Jalaksana", "Japara", "Kadugede", "Kalimanggis", "Karangkancana", "Kramatmulya",
+            "Kuningan", "Lebakwangi", "Luragung", "Maleber", "Mandirancan", "Nusaherang",
+            "Pancalang", "Pasawahan", "Selajambe", "Sindangagung", "Subang"
+        ];
+
+        var SURAH_LIST = [
+            "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Muthaffifin",
+            "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghasyiyah", "Al-Fajr", "Al-Balad",
+            "Asy-Syams", "Al-Lail", "Ad-Duha", "Al-Insyirah", "At-Tin", "Al-'Alaq", "Al-Qadr",
+            "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takatsur", "Al-'Asr",
+            "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kautsar", "Al-Kafirun", "An-Nasr",
+            "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"
+        ];
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isApiConfigured() {
+            return APPSCRIPT_API_URL &&
+                APPSCRIPT_API_URL !== "MASUKKAN_URL_WEB_APP_APPSCRIPT_ANDA_DI_SINI" &&
+                APPSCRIPT_API_URL.indexOf('http') === 0;
+        }
+
+        function hideLoader() {
+            var loader = document.getElementById('apiLoader');
+            if (loader) loader.classList.add('hidden');
+        }
+
+        /**
+         * Memanggil API Apps Script tanpa membawa cookie akun Google (credentials: 'omit')
+         * sehingga kebal terhadap error multi-akun Gmail dan blokir iframe.
+         */
+        function callGasGetInitialData() {
+            var url = APPSCRIPT_API_URL + (APPSCRIPT_API_URL.indexOf('?') === -1 ? '?' : '&') + 'action=getInitialData&_t=' + Date.now();
+            return fetch(url, {
+                method: 'GET',
+                credentials: 'omit',
+                redirect: 'follow'
+            }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            });
+        }
+
+        function callGasPost(action, bodyObj) {
+            var payload = Object.assign({ action: action }, bodyObj || {});
+            return fetch(APPSCRIPT_API_URL, {
+                method: 'POST',
+                credentials: 'omit',
+                redirect: 'follow',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(payload)
+            }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initSelectOptions();
+            fetchServerData();
+        });
+
+        function showToast(msg, isError) {
+            var t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.borderLeftColor = isError ? 'var(--brand-danger)' : 'var(--brand-primary)';
+            t.classList.add('show');
+            setTimeout(function () { t.classList.remove('show'); }, 3200);
+        }
+
+        function initSelectOptions() {
+            var kecHtml = '<option value="">Pilih Kecamatan</option>';
+            var filterKecHtml = '<option value="ALL">Semua Kecamatan</option>';
+            KECAMATAN_LIST.forEach(function (k) {
+                kecHtml += '<option value="' + k + '">' + k + '</option>';
+                filterKecHtml += '<option value="' + k + '">' + k + '</option>';
+            });
+            document.getElementById('regKecamatan').innerHTML = kecHtml;
+            document.getElementById('filterKecPublik').innerHTML = filterKecHtml;
+            document.getElementById('filterKecAdmin').innerHTML = filterKecHtml;
+
+            var suratMulaiHtml = '';
+            var suratSampaiHtml = '';
+            SURAH_LIST.forEach(function (surah, idx) {
+                var selMulai = (idx === 0) ? 'selected' : '';
+                var selSampai = (idx === SURAH_LIST.length - 1) ? 'selected' : '';
+                suratMulaiHtml += '<option value="' + surah + '" ' + selMulai + '>' + surah + '</option>';
+                suratSampaiHtml += '<option value="' + surah + '" ' + selSampai + '>' + surah + '</option>';
+            });
+            document.getElementById('regSuratMulai').innerHTML = suratMulaiHtml;
+            document.getElementById('regSuratSampai').innerHTML = suratSampaiHtml;
+        }
+
+        function calculateSurahRange() {
+            var mulai = document.getElementById('regSuratMulai').value;
+            var sampai = document.getElementById('regSuratSampai').value;
+            var idxMulai = SURAH_LIST.indexOf(mulai);
+            var idxSampai = SURAH_LIST.indexOf(sampai);
+
+            var total = 0;
+            if (idxMulai <= idxSampai && idxMulai !== -1 && idxSampai !== -1) {
+                total = idxSampai - idxMulai + 1;
+            }
+
+            var label = (total > 0) ? total + ' Surat' : 'Rentang Tidak Valid';
+            document.getElementById('lblTotalSurat').innerText = label;
+            return total;
+        }
+
+        function fetchServerData() {
+            if (!isApiConfigured()) {
+                document.getElementById('configWarning').style.display = 'block';
+                hideLoader();
+                applyApplicationSettings();
+                renderDashboard();
+                renderTablePublik();
+                startSmartCountdown();
+                return;
+            }
+
+            callGasGetInitialData()
+                .then(function (response) {
+                    hideLoader();
+                    if (response.status === 'success') {
+                        state.settings = response.settings || {};
+                        state.peserta = response.peserta || [];
+                        state.isRegistrationOpen = response.isRegistrationOpen;
+                        applyApplicationSettings();
+                        renderDashboard();
+                        renderTablePublik();
+                        if (state.isAdminAuthed) renderTableAdmin();
+                        startSmartCountdown();
+                    } else {
+                        showToast('Gagal memuat data: ' + (response.message || 'Unknown error'), true);
+                    }
+                })
+                .catch(function (err) {
+                    hideLoader();
+                    showToast('Koneksi ke server Apps Script gagal: ' + err.message, true);
+                });
+        }
+
+        function applyApplicationSettings() {
+            var s = state.settings;
+            if (s.Link_WA_Group) {
+                document.getElementById('btnGrupWaPublik').href = s.Link_WA_Group;
+                document.getElementById('setWaGroup').value = s.Link_WA_Group;
+            }
+            if (s.Tanggal_Pelaksanaan) {
+                document.getElementById('bannerJadwalTitle').innerText = 'Pelaksanaan: ' + s.Tanggal_Pelaksanaan;
+                document.getElementById('printTanggalTxt').innerText = s.Tanggal_Pelaksanaan;
+                document.getElementById('setTglPelaksanaan').value = s.Tanggal_Pelaksanaan;
+            }
+            if (s.Batas_Waktu_Pendaftaran) {
+                document.getElementById('txtBatasPendaftaran').innerText = s.Batas_Waktu_Pendaftaran.replace('T', ' ');
+                document.getElementById('setBatasWaktu').value = s.Batas_Waktu_Pendaftaran;
+            }
+            if (s.Tanggal_Pelaksanaan_ISO) {
+                document.getElementById('setTglPelaksanaanISO').value = s.Tanggal_Pelaksanaan_ISO;
+            }
+            if (s.Biaya_Pendaftaran) {
+                document.getElementById('setBiaya').value = s.Biaya_Pendaftaran;
+                var b = parseInt(s.Biaya_Pendaftaran, 10).toLocaleString('id-ID');
+                document.getElementById('lblBiayaAdmin').innerText = 'Biaya: Rp ' + b + ' / Siswa';
+            }
+            if (s.Admin_PIN) {
+                document.getElementById('setPin').value = s.Admin_PIN;
+            }
+
+            var allowEditVal = String(s.Allow_Public_Edit || 'false').toLowerCase();
+            document.getElementById('setAllowEdit').value = allowEditVal;
+
+            if (s.Logo_Kiri_URL) {
+                document.getElementById('printLogoKiri').src = s.Logo_Kiri_URL;
+                document.getElementById('setLogoKiri').value = s.Logo_Kiri_URL;
+            }
+            if (s.Logo_Kanan_URL) {
+                document.getElementById('printLogoKanan').src = s.Logo_Kanan_URL;
+                document.getElementById('setLogoKanan').value = s.Logo_Kanan_URL;
+                var navLogo = document.getElementById('navLogoTasmi');
+                if (navLogo) navLogo.src = s.Logo_Kanan_URL;
+            }
+            if (s.Kop_Header_Text) {
+                document.getElementById('printKopText').innerHTML = s.Kop_Header_Text;
+                document.getElementById('setKop').value = s.Kop_Header_Text;
+            }
+            if (s.Nama_Ketua_Panitia) {
+                document.getElementById('printNamaKetua').innerText = s.Nama_Ketua_Panitia;
+                document.getElementById('setNamaKetua').value = s.Nama_Ketua_Panitia;
+            }
+            if (s.NIP_Ketua_Panitia) {
+                document.getElementById('printNipKetua').innerText = s.NIP_Ketua_Panitia;
+                document.getElementById('setNipKetua').value = s.NIP_Ketua_Panitia;
+            }
+            if (s.Nama_Sekretaris) {
+                document.getElementById('printNamaSekretaris').innerText = s.Nama_Sekretaris;
+                document.getElementById('setNamaSek').value = s.Nama_Sekretaris;
+            }
+            if (s.NIP_Sekretaris) {
+                document.getElementById('printNipSekretaris').innerText = s.NIP_Sekretaris;
+                document.getElementById('setNipSek').value = s.NIP_Sekretaris;
+            }
+            if (s.Nama_Ketua_KKG) {
+                document.getElementById('printNamaKKG').innerText = s.Nama_Ketua_KKG;
+                document.getElementById('setNamaKkg').value = s.Nama_Ketua_KKG;
+            }
+            if (s.NIP_Ketua_KKG) {
+                document.getElementById('printNipKKG').innerText = s.NIP_Ketua_KKG;
+                document.getElementById('setNipKkg').value = s.NIP_Ketua_KKG;
+            }
+
+            updateRegistrationUIState();
+        }
+
+        function updateRegistrationUIState() {
+            var toggleBtn = document.getElementById('btnToggleRegistrasi');
+            var formWrapper = document.getElementById('formRegistrationWrapper');
+            var closedAlert = document.getElementById('closedRegistrationAlert');
+            var dashStatusTxt = document.getElementById('dashStatusSistemTxt');
+
+            var isManualOpen = (state.settings.Status_Pendaftaran_Manual || 'Buka') === 'Buka';
+            var deadline = state.settings.Batas_Waktu_Pendaftaran ? new Date(state.settings.Batas_Waktu_Pendaftaran) : null;
+            var isTimeOpen = deadline ? (new Date() <= deadline) : true;
+            state.isRegistrationOpen = isManualOpen && isTimeOpen;
+
+            if (state.isRegistrationOpen) {
+                if (dashStatusTxt) dashStatusTxt.innerText = 'DIBUKA';
+                if (toggleBtn) {
+                    toggleBtn.className = 'btn btn-sm btn-danger';
+                    toggleBtn.innerHTML = '🔒 Tutup Pendaftaran';
+                }
+                formWrapper.style.display = 'block';
+                closedAlert.style.display = 'none';
+            } else {
+                if (dashStatusTxt) dashStatusTxt.innerText = 'DITUTUP';
+                if (toggleBtn) {
+                    toggleBtn.className = 'btn btn-sm btn-success';
+                    toggleBtn.innerHTML = '🔓 Buka Pendaftaran';
+                }
+                formWrapper.style.display = 'none';
+                closedAlert.style.display = 'block';
+            }
+        }
+
+        // =====================================================================
+        // SMART DUAL COUNTDOWN
+        // =====================================================================
+        function startSmartCountdown() {
+            if (state.countdownInterval) clearInterval(state.countdownInterval);
+
+            function updateCountdown() {
+                var now = new Date().getTime();
+                var s = state.settings;
+                var targetDate = null;
+                var labelElem = document.getElementById('countdownLabel');
+
+                var isManualOpen = (s.Status_Pendaftaran_Manual || 'Buka') === 'Buka';
+                var deadlineTime = s.Batas_Waktu_Pendaftaran ? new Date(s.Batas_Waktu_Pendaftaran).getTime() : 0;
+                var pelaksanaanTime = s.Tanggal_Pelaksanaan_ISO ? new Date(s.Tanggal_Pelaksanaan_ISO).getTime() : new Date('2027-01-28T08:00:00').getTime();
+
+                if (isManualOpen && deadlineTime > now) {
+                    targetDate = deadlineTime;
+                    labelElem.innerText = '⏳ SISA WAKTU PENDAFTARAN';
+                } else {
+                    targetDate = pelaksanaanTime;
+                    labelElem.innerText = '🎯 MENUJU HARI PELAKSANAAN';
+                    if (state.isRegistrationOpen) {
+                        state.isRegistrationOpen = false;
+                        updateRegistrationUIState();
+                    }
+                }
+
+                var diff = targetDate - now;
+                if (diff <= 0) {
+                    document.getElementById('cdDays').innerText = '00';
+                    document.getElementById('cdHours').innerText = '00';
+                    document.getElementById('cdMinutes').innerText = '00';
+                    document.getElementById('cdSeconds').innerText = '00';
+                    return;
+                }
+
+                var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('cdDays').innerText = (days < 10 ? '0' : '') + days;
+                document.getElementById('cdHours').innerText = (hours < 10 ? '0' : '') + hours;
+                document.getElementById('cdMinutes').innerText = (minutes < 10 ? '0' : '') + minutes;
+                document.getElementById('cdSeconds').innerText = (seconds < 10 ? '0' : '') + seconds;
+            }
+
+            updateCountdown();
+            state.countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        function toggleRegistrationState() {
+            if (!isApiConfigured()) return showToast('URL API belum dikonfigurasi!', true);
+
+            var current = (state.settings.Status_Pendaftaran_Manual || 'Buka') === 'Buka' ? 'Buka' : 'Tutup';
+            var newStatus = (current === 'Buka') ? 'Tutup' : 'Buka';
+
+            state.settings.Status_Pendaftaran_Manual = newStatus;
+            updateRegistrationUIState();
+            startSmartCountdown();
+
+            callGasPost('toggleRegistrationStatus', { newStatus: newStatus })
+                .then(function (res) {
+                    if (res.status === 'success') {
+                        showToast('Status pendaftaran diubah menjadi: ' + newStatus);
+                    } else {
+                        showToast(res.message || 'Gagal mengubah status', true);
+                        fetchServerData();
+                    }
+                })
+                .catch(function (err) {
+                    showToast('Gagal mengubah status: ' + err.message, true);
+                    fetchServerData();
+                });
+        }
+
+        // =====================================================================
+        // NAVIGATION & TAB SWITCHING
+        // =====================================================================
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.tab-content-section').forEach(function (el) { el.classList.remove('active'); });
+            document.querySelectorAll('.nav-tab-btn').forEach(function (btn) { btn.classList.remove('active'); });
+
+            var targetTab = document.getElementById('tab-' + tabId);
+            var targetBtn = document.getElementById('tabBtn-' + tabId);
+            if (targetTab) targetTab.classList.add('active');
+            if (targetBtn) targetBtn.classList.add('active');
+
+            if (tabId === 'admin') {
+                if (state.isAdminAuthed) {
+                    document.getElementById('adminAuthWrapper').style.display = 'none';
+                    document.getElementById('adminPanelArea').style.display = 'block';
+                    renderTableAdmin();
+                } else {
+                    document.getElementById('adminAuthWrapper').style.display = 'block';
+                    document.getElementById('adminPanelArea').style.display = 'none';
+                }
+            }
+        }
+
+        function switchAdminSubTab(subId) {
+            document.getElementById('adminSub-data').style.display = (subId === 'data') ? 'block' : 'none';
+            document.getElementById('adminSub-settings').style.display = (subId === 'settings') ? 'block' : 'none';
+            document.getElementById('btnSubAdminData').classList.toggle('active', subId === 'data');
+            document.getElementById('btnSubAdminSettings').classList.toggle('active', subId === 'settings');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            var pin = document.getElementById('inputAdminPin').value;
+            var validPin = state.settings.Admin_PIN || '123456';
+            if (pin === validPin) {
+                state.isAdminAuthed = true;
+                document.getElementById('inputAdminPin').value = '';
+                document.getElementById('adminAuthWrapper').style.display = 'none';
+                document.getElementById('adminPanelArea').style.display = 'block';
+                renderTableAdmin();
+                showToast('Autentikasi Administrator Berhasil!');
+            } else {
+                showToast('PIN Administrator Salah!', true);
+            }
+        }
+
+        function logoutAdmin() {
+            state.isAdminAuthed = false;
+            switchMainTab('dashboard');
+            showToast('Anda telah keluar dari panel administrator.');
+        }
+
+        // =====================================================================
+        // DASHBOARD RENDERING
+        // =====================================================================
+        function renderDashboard() {
+            var total = state.peserta.length;
+            var sekolahSet = new Set();
+            var kecMap = {};
+            var kelasData = {};
+
+            state.peserta.forEach(function (p) {
+                if (p.sekolah) sekolahSet.add(p.sekolah.trim());
+                if (p.kecamatan) kecMap[p.kecamatan] = (kecMap[p.kecamatan] || 0) + 1;
+                kelasData[p.kelas] = (kelasData[p.kelas] || 0) + 1;
+            });
+
+            document.getElementById('dashTotalPeserta').innerText = total;
+            document.getElementById('dashTotalKecamatan').innerText = Object.keys(kecMap).length;
+            document.getElementById('dashTotalSekolah').innerText = sekolahSet.size;
+
+            var chartHtml = '';
+            ['I', 'II', 'III', 'IV', 'V', 'VI'].forEach(function (k) {
+                var count = kelasData[k] || 0;
+                var pct = (total > 0) ? Math.round((count / total) * 100) : 0;
+                chartHtml += '<div style="margin-bottom: 8px;">';
+                chartHtml += '  <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:3px;">';
+                chartHtml += '    <span style="font-weight:600;">Kelas ' + k + '</span><span>' + count + ' Siswa (' + pct + '%)</span>';
+                chartHtml += '  </div>';
+                chartHtml += '  <div style="background:#e2e8f0; height:8px; border-radius:4px; overflow:hidden;">';
+                chartHtml += '    <div style="background:var(--brand-primary); height:100%; width:' + pct + '%;"></div>';
+                chartHtml += '  </div>';
+                chartHtml += '</div>';
+            });
+            document.getElementById('chartDistribusiKelas').innerHTML = chartHtml;
+
+            var sortedKec = Object.keys(kecMap).sort(function (a, b) { return kecMap[b] - kecMap[a]; });
+            var kecListHtml = '';
+            sortedKec.slice(0, 10).forEach(function (k) {
+                kecListHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f8fafc; border-radius:6px; font-size:0.85rem;">';
+                kecListHtml += '  <span style="font-weight:600; color:#334155;">' + escapeHtml(k) + '</span>';
+                kecListHtml += '  <span class="badge" style="background:#e0f2fe; color:#0369a1;">' + kecMap[k] + ' Peserta</span>';
+                kecListHtml += '</div>';
+            });
+            if (sortedKec.length === 0) {
+                kecListHtml = '<div style="color:#64748b; font-size:0.85rem;">Belum ada data pendaftar.</div>';
+            }
+            document.getElementById('chartKecamatanList').innerHTML = kecListHtml;
+        }
+
+        // =====================================================================
+        // TABLE PUBLIK
+        // =====================================================================
+        function renderTablePublik() {
+            var search = (document.getElementById('searchPublik').value || '').toLowerCase();
+            var filterKec = document.getElementById('filterKecPublik').value;
+            var tbody = document.getElementById('tbodyPublik');
+            var thAksi = document.getElementById('thAksiPublik');
+            var isAllowEdit = String(state.settings.Allow_Public_Edit || 'false').toLowerCase() === 'true';
+
+            thAksi.style.display = isAllowEdit ? 'table-cell' : 'none';
+            document.getElementById('txtInfoEditPublik').innerText = isAllowEdit ?
+                "ℹ️ Panitia mengizinkan koreksi mandiri Nama Siswa & Asal Sekolah melalui tombol Edit." :
+                "Daftar resmi peserta Tasmi' Al-Qur'an Juz 30 se-Kabupaten Kuningan";
+
+            var filtered = state.peserta.filter(function (p) {
+                var mSearch = (p.nama || '').toLowerCase().includes(search) || (p.sekolah || '').toLowerCase().includes(search);
+                var mKec = (filterKec === 'ALL') || (p.kecamatan === filterKec);
+                return mSearch && mKec;
+            });
+
+            if (filtered.length === 0) {
+                var colspan = isAllowEdit ? 7 : 6;
+                tbody.innerHTML = '<tr><td colspan="' + colspan + '" style="text-align:center; padding:20px; color:#64748b;">Belum ada data pendaftar yang cocok.</td></tr>';
+                return;
+            }
+
+            var html = '';
+            filtered.forEach(function (p, i) {
+                html += '<tr>';
+                html += '<td style="text-align:center; font-weight:600;">' + (i + 1) + '</td>';
+                html += '<td><strong>' + escapeHtml(p.nama) + '</strong><br><small style="color:#64748b;">ID: ' + escapeHtml(p.id) + '</small></td>';
+                html += '<td style="text-align:center;"><span class="badge" style="background:#f1f5f9; color:#475569;">Kelas ' + escapeHtml(p.kelas) + '</span></td>';
+                html += '<td>' + escapeHtml(p.sekolah) + '</td>';
+                html += '<td>' + escapeHtml(p.kecamatan) + '</td>';
+                html += '<td><span class="badge" style="background:#e0f2fe; color:#0369a1;">' + escapeHtml(p.totalSurat) + ' Surat</span><br><small style="color:#64748b;">' + escapeHtml(p.rentang) + '</small></td>';
+
+                if (isAllowEdit) {
+                    html += '<td style="text-align:center;">';
+                    html += '  <button class="btn btn-sm btn-outline" style="padding:4px 10px;" onclick="openEditPublikModal(\'' + escapeHtml(p.id) + '\')">✏️ Edit</button>';
+                    html += '</td>';
+                }
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        // =====================================================================
+        // TABLE ADMIN
+        // =====================================================================
+        function renderTableAdmin() {
+            var search = (document.getElementById('searchAdmin').value || '').toLowerCase();
+            var filterKec = document.getElementById('filterKecAdmin').value;
+            var filterStat = document.getElementById('filterStatusAdmin').value;
+            var tbody = document.getElementById('tbodyAdmin');
+
+            var total = state.peserta.length;
+            var lunas = 0, belum = 0;
+            state.peserta.forEach(function (p) {
+                if (p.statusBayar === 'Lunas') lunas++;
+                else belum++;
+            });
+
+            var biaya = parseInt(state.settings.Biaya_Pendaftaran || '100000', 10);
+            document.getElementById('adminStatLunas').innerText = lunas;
+            document.getElementById('adminStatBelum').innerText = belum;
+            document.getElementById('adminStatTotal').innerText = total;
+            document.getElementById('adminKasMasuk').innerText = 'Kas: Rp ' + (lunas * biaya).toLocaleString('id-ID');
+            document.getElementById('adminKasSisa').innerText = 'Potensi: Rp ' + (belum * biaya).toLocaleString('id-ID');
+            document.getElementById('adminKasTotal').innerText = 'Total: Rp ' + (total * biaya).toLocaleString('id-ID');
+
+            var filtered = state.peserta.filter(function (p) {
+                var mSearch = (p.nama || '').toLowerCase().includes(search) || (p.id || '').toLowerCase().includes(search) || (p.sekolah || '').toLowerCase().includes(search);
+                var mKec = (filterKec === 'ALL') || (p.kecamatan === filterKec);
+                var mStat = (filterStat === 'ALL') || (p.statusBayar === filterStat);
+                return mSearch && mKec && mStat;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">Tidak ada data peserta ditemukan.</td></tr>';
+                return;
+            }
+
+            var html = '';
+            filtered.forEach(function (p, i) {
+                var isLunas = p.statusBayar === 'Lunas';
+                var nextStatus = isLunas ? 'Belum Bayar' : 'Lunas';
+                var badgeCls = isLunas ? 'badge-lunas' : 'badge-belum';
+                var safeId = escapeHtml(p.id);
+
+                html += '<tr>';
+                html += '<td style="text-align:center; font-weight:600;">' + (i + 1) + '</td>';
+                html += '<td><strong>' + escapeHtml(p.nama) + '</strong><br><small style="color:#64748b;">' + safeId + ' | Kelas ' + escapeHtml(p.kelas) + '</small></td>';
+                html += '<td>' + escapeHtml(p.sekolah) + '</td>';
+                html += '<td>' + escapeHtml(p.kecamatan) + '</td>';
+                html += '<td><button class="btn btn-sm ' + (isLunas ? 'btn-outline' : 'btn-primary') + '" style="font-size:0.75rem; padding:3px 8px;" onclick="togglePayment(\'' + safeId + '\', \'' + nextStatus + '\')"><span class="badge ' + badgeCls + '">' + escapeHtml(p.statusBayar) + '</span> (Klik Ubah)</button></td>';
+                html += '<td style="text-align:center;">';
+                html += '  <button class="btn btn-sm btn-outline" onclick="openEditModal(\'' + safeId + '\')">✏️</button> ';
+                html += '  <button class="btn btn-sm btn-danger" onclick="deletePesertaRow(\'' + safeId + '\')">🗑️</button>';
+                html += '</td>';
+                html += '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        // =====================================================================
+        // CRUD PESERTA & FORM SUBMISSION VIA JSON API
+        // =====================================================================
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!isApiConfigured()) return showToast('URL API Apps Script belum dikonfigurasi!', true);
+
+            if (!state.isRegistrationOpen) {
+                showToast('Mohon maaf, pendaftaran telah ditutup!', true);
+                return;
+            }
+
+            var totalSurat = calculateSurahRange();
+            if (totalSurat <= 0) {
+                showToast('Rentang surat tidak valid!', true);
+                return;
+            }
+
+            var btn = document.getElementById('btnSubmitDaftar');
+            btn.disabled = true;
+            btn.innerText = '⏳ Mengirim Formulir...';
+
+            var payload = {
+                nama: document.getElementById('regNama').value,
+                ttl: document.getElementById('regTtl').value,
+                kelas: document.getElementById('regKelas').value,
+                sekolah: document.getElementById('regSekolah').value,
+                kecamatan: document.getElementById('regKecamatan').value,
+                suratMulai: document.getElementById('regSuratMulai').value,
+                suratSampai: document.getElementById('regSuratSampai').value,
+                totalSurat: totalSurat,
+                rentang: document.getElementById('regSuratMulai').value + ' - ' + document.getElementById('regSuratSampai').value + ' (' + totalSurat + ' Surat)',
+                pembimbing: document.getElementById('regPembimbing').value,
+                noWa: document.getElementById('regWa').value,
+                statusGrup: document.getElementById('regStatusGrup').value
+            };
+
+            callGasPost('savePendaftaran', { payload: payload })
+                .then(function (res) {
+                    btn.disabled = false;
+                    btn.innerText = '🚀 Kirim Formulir Pendaftaran Sekarang';
+                    if (res.status === 'success') {
+                        showToast('Pendaftaran Berhasil! Nomor ID: ' + res.newId);
+                        document.getElementById('formDaftar').reset();
+                        calculateSurahRange();
+                        fetchServerData();
+                        setTimeout(function () { switchMainTab('peserta'); }, 1200);
+                    } else {
+                        showToast(res.message || 'Gagal mendaftar', true);
+                    }
+                })
+                .catch(function (err) {
+                    btn.disabled = false;
+                    btn.innerText = '🚀 Kirim Formulir Pendaftaran Sekarang';
+                    showToast('Error: ' + err.message, true);
+                });
+        }
+
+        function togglePayment(id, nextStatus) {
+            if (!isApiConfigured()) return showToast('URL API belum dikonfigurasi!', true);
+
+            var item = state.peserta.find(function (p) { return p.id === id; });
+            if (item) {
+                item.statusBayar = nextStatus;
+                renderTableAdmin();
+            }
+
+            callGasPost('togglePaymentStatus', { id: id, newStatus: nextStatus })
+                .then(function (res) {
+                    if (res.status !== 'success') {
+                        showToast('Gagal mengubah status: ' + (res.message || ''), true);
+                        fetchServerData();
+                    }
+                })
+                .catch(function (err) {
+                    showToast('Gagal mengubah status: ' + err.message, true);
+                    fetchServerData();
+                });
+        }
+
+        function openEditPublikModal(id) {
+            var p = state.peserta.find(function (x) { return x.id === id; });
+            if (!p) return;
+            document.getElementById('pubEditId').value = p.id;
+            document.getElementById('pubEditNama').value = p.nama;
+            document.getElementById('pubEditSekolah').value = p.sekolah;
+            document.getElementById('modalEditPublik').style.display = 'flex';
+        }
+
+        function handleSaveEditPublik(e) {
+            e.preventDefault();
+            if (!isApiConfigured()) return showToast('URL API belum dikonfigurasi!', true);
+
+            var id = document.getElementById('pubEditId').value;
+            var namaBaru = document.getElementById('pubEditNama').value.toUpperCase().trim();
+            var sekolahBaru = document.getElementById('pubEditSekolah').value.trim();
+
+            var btn = document.getElementById('btnSimpanPublik');
+            btn.disabled = true;
+            btn.innerText = 'Menyimpan...';
+
+            var item = state.peserta.find(function (x) { return x.id === id; });
+            if (item) {
+                item.nama = namaBaru;
+                item.sekolah = sekolahBaru;
+                renderTablePublik();
+                renderDashboard();
+            }
+
+            callGasPost('updatePesertaPublik', { id: id, namaBaru: namaBaru, sekolahBaru: sekolahBaru })
+                .then(function (res) {
+                    btn.disabled = false;
+                    btn.innerText = 'Simpan Perubahan';
+                    closeModal('modalEditPublik');
+                    if (res.status === 'success') {
+                        showToast(res.message);
+                    } else {
+                        showToast(res.message || 'Gagal update', true);
+                        fetchServerData();
+                    }
+                })
+                .catch(function (err) {
+                    btn.disabled = false;
+                    btn.innerText = 'Simpan Perubahan';
+                    showToast('Error: ' + err.message, true);
+                });
+        }
+
+        function openEditModal(id) {
+            var p = state.peserta.find(function (x) { return x.id === id; });
+            if (!p) return;
+            document.getElementById('editId').value = p.id;
+            document.getElementById('editNama').value = p.nama;
+            document.getElementById('editSekolah').value = p.sekolah;
+            document.getElementById('editWa').value = p.noWa;
+            document.getElementById('modalEditPeserta').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function handleSaveEditAdmin(e) {
+            e.preventDefault();
+            if (!isApiConfigured()) return showToast('URL API belum dikonfigurasi!', true);
+
+            var id = document.getElementById('editId').value;
+            var p = state.peserta.find(function (x) { return x.id === id; });
+            if (!p) return;
+
+            p.nama = document.getElementById('editNama').value.toUpperCase().trim();
+            p.sekolah = document.getElementById('editSekolah').value.trim();
+            p.noWa = document.getElementById('editWa').value.trim();
+
+            closeModal('modalEditPeserta');
+            renderTableAdmin();
+            renderTablePublik();
+
+            callGasPost('updatePeserta', { payload: p })
+                .then(function (res) {
+                    if (res.status === 'success') showToast('Data peserta berhasil diperbarui!');
+                    else { showToast(res.message || 'Gagal update', true); fetchServerData(); }
+                })
+                .catch(function (err) {
+                    showToast('Error: ' + err.message, true);
+                    fetchServerData();
+                });
+        }
+
+        function deletePesertaRow(id) {
+            if (!isApiConfigured()) return showToast('URL API belum dikonfigurasi!', true);
+            if (!confirm('Yakin ingin menghapus data peserta ID ' + id + '?')) return;
+
+            state.peserta = state.peserta.filter(function (p) { return p.id !== id; });
+            renderDashboard();
+            renderTableAdmin();
+            renderTablePublik();
+
+            callGasPost('deletePeserta', { id: id })
+                .then(function (res) {
+                    if (res.status === 'success') showToast('Data berhasil dihapus.');
+                    else { showToast(res.message || 'Gagal menghapus', true); fetchServerData(); }
+                })
+                .catch(function (err) {
+                    showToast('Error: ' + err.message, true);
+                    fetchServerData();
+                });
+        }
+
+        function handleSaveSettings(e) {
+            e.preventDefault();
+            if (!isApiConfigured()) return showToast('URL API belum dikonfigurasi!', true);
+
+            var payload = {
+                Allow_Public_Edit: document.getElementById('setAllowEdit').value,
+                Batas_Waktu_Pendaftaran: document.getElementById('setBatasWaktu').value,
+                Tanggal_Pelaksanaan: document.getElementById('setTglPelaksanaan').value,
+                Tanggal_Pelaksanaan_ISO: document.getElementById('setTglPelaksanaanISO').value,
+                Biaya_Pendaftaran: document.getElementById('setBiaya').value,
+                Link_WA_Group: document.getElementById('setWaGroup').value,
+                Admin_PIN: document.getElementById('setPin').value,
+
+                Logo_Kiri_URL: document.getElementById('setLogoKiri').value,
+                Logo_Kanan_URL: document.getElementById('setLogoKanan').value,
+                Kop_Header_Text: document.getElementById('setKop').value,
+                Nama_Ketua_Panitia: document.getElementById('setNamaKetua').value,
+                NIP_Ketua_Panitia: document.getElementById('setNipKetua').value,
+                Nama_Sekretaris: document.getElementById('setNamaSek').value,
+                NIP_Sekretaris: document.getElementById('setNipSek').value,
+                Nama_Ketua_KKG: document.getElementById('setNamaKkg').value,
+                NIP_Ketua_KKG: document.getElementById('setNipKkg').value
+            };
+
+            callGasPost('saveSettings', { payload: payload })
+                .then(function (res) {
+                    if (res.status === 'success') {
+                        showToast('Konfigurasi pengaturan berhasil disimpan!');
+                        state.settings.Allow_Public_Edit = payload.Allow_Public_Edit;
+                        renderTablePublik();
+                        fetchServerData();
+                    } else {
+                        showToast(res.message || 'Gagal menyimpan pengaturan', true);
+                    }
+                })
+                .catch(function (err) {
+                    showToast('Error: ' + err.message, true);
+                });
+        }
+
+        // =====================================================================
+        // ENGINE CETAK PDF RESMI
+        // =====================================================================
+        function triggerPrintDoc(docType) {
+            var filterKec = document.getElementById('filterKecAdmin').value;
+            var filterStat = document.getElementById('filterStatusAdmin').value;
+
+            var filtered = state.peserta.filter(function (p) {
+                var mKec = (filterKec === 'ALL') || (p.kecamatan === filterKec);
+                var mStat = (filterStat === 'ALL') || (p.statusBayar === filterStat);
+                return mKec && mStat;
+            });
+
+            var thead = document.getElementById('printThead');
+            var tbody = document.getElementById('printTbody');
+            var title = document.getElementById('printDocTitle');
+            var subtitle = document.getElementById('printDocSubtitle');
+
+            var tglPelaksanaan = state.settings.Tanggal_Pelaksanaan || 'Minggu, 28 Januari 2027';
+            var kecInfo = (filterKec !== 'ALL') ? ' | KECAMATAN: ' + filterKec.toUpperCase() : '';
+
+            if (docType === 'hadir') {
+                title.innerText = "DAFTAR HADIR PESERTA PELAKSANAAN TASMI' AL-QUR'AN JUZ 30 ANGKATAN KE-I";
+                subtitle.innerText = tglPelaksanaan.toUpperCase() + kecInfo;
+
+                thead.innerHTML = '<tr>' +
+                    '<th style="width:5%;">NO</th>' +
+                    '<th style="width:35%;">NAMA PESERTA</th>' +
+                    '<th style="width:30%;">ASAL SEKOLAH</th>' +
+                    '<th style="width:15%;">KECAMATAN</th>' +
+                    '<th style="width:15%;">TANDA TANGAN</th>' +
+                    '</tr>';
+
+                var rowsHtml = '';
+                filtered.forEach(function (p, i) {
+                    var num = (i + 1);
+                    var isOdd = (num % 2 !== 0);
+                    var sigClass = isOdd ? 'sig-num-left' : 'sig-num-right';
+
+                    rowsHtml += '<tr>';
+                    rowsHtml += '<td style="text-align:center;">' + num + '</td>';
+                    rowsHtml += '<td><strong>' + escapeHtml(p.nama) + '</strong></td>';
+                    rowsHtml += '<td>' + escapeHtml(p.sekolah) + '</td>';
+                    rowsHtml += '<td>' + escapeHtml(p.kecamatan) + '</td>';
+                    rowsHtml += '<td class="sig-row-cell"><div class="' + sigClass + '">' + num + '</div></td>';
+                    rowsHtml += '</tr>';
+                });
+                tbody.innerHTML = rowsHtml;
+
+            } else {
+                title.innerText = "REKAPITULASI STATUS PEMBAYARAN PESERTA TASMI' AL-QUR'AN JUZ 30";
+                subtitle.innerText = "TAHUN 2027" + kecInfo;
+
+                thead.innerHTML = '<tr>' +
+                    '<th style="width:5%;">NO</th>' +
+                    '<th style="width:25%;">NAMA PESERTA</th>' +
+                    '<th style="width:25%;">ASAL SEKOLAH</th>' +
+                    '<th style="width:15%;">KECAMATAN</th>' +
+                    '<th style="width:8%;">KELAS</th>' +
+                    '<th style="width:12%;">STATUS BAYAR</th>' +
+                    '<th style="width:10%;">KETERANGAN</th>' +
+                    '</tr>';
+
+                var rowsHtml = '';
+                filtered.forEach(function (p, i) {
+                    rowsHtml += '<tr>';
+                    rowsHtml += '<td style="text-align:center;">' + (i + 1) + '</td>';
+                    rowsHtml += '<td><strong>' + escapeHtml(p.nama) + '</strong></td>';
+                    rowsHtml += '<td>' + escapeHtml(p.sekolah) + '</td>';
+                    rowsHtml += '<td>' + escapeHtml(p.kecamatan) + '</td>';
+                    rowsHtml += '<td style="text-align:center;">' + escapeHtml(p.kelas) + '</td>';
+                    rowsHtml += '<td style="text-align:center; font-weight:bold;">' + escapeHtml(p.statusBayar) + '</td>';
+                    rowsHtml += '<td></td>';
+                    rowsHtml += '</tr>';
+                });
+                tbody.innerHTML = rowsHtml;
+            }
+
+            window.print();
+        }
+
+        // =====================================================================
+        // ENGINE EKSPOR EXCEL (.xlsx) MENGGUNAKAN SHEETJS
+        // =====================================================================
+        function exportExcelDoc(docType) {
+            var filterKec = document.getElementById('filterKecAdmin').value;
+            var filterStat = document.getElementById('filterStatusAdmin').value;
+
+            var filtered = state.peserta.filter(function (p) {
+                var mKec = (filterKec === 'ALL') || (p.kecamatan === filterKec);
+                var mStat = (filterStat === 'ALL') || (p.statusBayar === filterStat);
+                return mKec && mStat;
+            });
+
+            if (filtered.length === 0) {
+                showToast('Tidak ada data peserta untuk diekspor ke Excel!', true);
+                return;
+            }
+
+            var tglPelaksanaan = state.settings.Tanggal_Pelaksanaan || 'Minggu, 28 Januari 2027';
+            var aoaData = [];
+
+            aoaData.push(["PANITIA TASMI' AL-QUR'AN JUZ 30 ANGKATAN KE-I"]);
+            aoaData.push(["KKG PAI SD KABUPATEN KUNINGAN TAHUN 2027"]);
+
+            if (docType === 'hadir') {
+                aoaData.push(["DAFTAR HADIR PESERTA PELAKSANAAN TASMI' AL-QUR'AN JUZ 30"]);
+                aoaData.push(["Hari / Tanggal: " + tglPelaksanaan, "", "", "Kecamatan: " + filterKec]);
+                aoaData.push([]);
+
+                aoaData.push(["NO", "NAMA PESERTA", "ASAL SEKOLAH", "KECAMATAN", "TANDA TANGAN"]);
+
+                filtered.forEach(function (p, i) {
+                    var num = i + 1;
+                    var sigText = (num % 2 !== 0) ? (num + ".") : ("     " + num + ".");
+                    aoaData.push([num, p.nama, p.sekolah, p.kecamatan, sigText]);
+                });
+
+                aoaData.push([]);
+                aoaData.push(["", "Ketua Panitia,", "", "Sekretaris,"]);
+                aoaData.push([]);
+                aoaData.push([]);
+                aoaData.push(["", state.settings.Nama_Ketua_Panitia || "DEDEH ZUBAEDAH, S.Pd.", "", state.settings.Nama_Sekretaris || "FAISAL AKBAR, S.Pd."]);
+                aoaData.push(["", "NIP. " + (state.settings.NIP_Ketua_Panitia || "19790803 200801 2 009"), "", "NIP. " + (state.settings.NIP_Sekretaris || "19971126 202321 1 002")]);
+
+                var ws = XLSX.utils.aoa_to_sheet(aoaData);
+                ws['!cols'] = [{ wch: 6 }, { wch: 35 }, { wch: 32 }, { wch: 20 }, { wch: 22 }];
+
+                var wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Daftar Hadir");
+                XLSX.writeFile(wb, "Daftar_Hadir_Tasmi_2027.xlsx");
+                showToast("File Excel Daftar Hadir berhasil diunduh!");
+
+            } else {
+                aoaData.push(["REKAPITULASI STATUS PEMBAYARAN PESERTA TASMI' AL-QUR'AN JUZ 30"]);
+                aoaData.push(["Tahun Pelaksanaan: 2027", "", "", "Kecamatan: " + filterKec]);
+                aoaData.push([]);
+
+                aoaData.push(["NO", "NAMA PESERTA", "ASAL SEKOLAH", "KECAMATAN", "KELAS", "STATUS BAYAR", "KETERANGAN"]);
+
+                filtered.forEach(function (p, i) {
+                    aoaData.push([
+                        i + 1,
+                        p.nama,
+                        p.sekolah,
+                        p.kecamatan,
+                        p.kelas,
+                        p.statusBayar,
+                        ""
+                    ]);
+                });
+
+                aoaData.push([]);
+                aoaData.push(["", "Mengetahui,", "", "Ketua Panitia,"]);
+                aoaData.push(["", "Ketua KKG PAI SD Kab. Kuningan", "", ""]);
+                aoaData.push([]);
+                aoaData.push([]);
+                aoaData.push(["", state.settings.Nama_Ketua_KKG || "NURDIN MUBAROQ, S.Pd.I", "", state.settings.Nama_Ketua_Panitia || "DEDEH ZUBAEDAH, S.Pd."]);
+                aoaData.push(["", "NIP. " + (state.settings.NIP_Ketua_KKG || "19860125 201009 1 001"), "", "NIP. " + (state.settings.NIP_Ketua_Panitia || "19790803 200801 2 009")]);
+
+                var ws = XLSX.utils.aoa_to_sheet(aoaData);
+                ws['!cols'] = [{ wch: 6 }, { wch: 35 }, { wch: 32 }, { wch: 20 }, { wch: 10 }, { wch: 16 }, { wch: 18 }];
+
+                var wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Status Bayar");
+                XLSX.writeFile(wb, "Rekap_Status_Bayar_Tasmi_2027.xlsx");
+                showToast("File Excel Status Bayar berhasil diunduh!");
+            }
+        }
+    </script>
+</body>
+
+</html>
